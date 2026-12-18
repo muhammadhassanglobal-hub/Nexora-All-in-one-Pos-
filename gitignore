@@ -1,0 +1,10 @@
+node_modules/
+android/
+dist/
+build/
+*.spec
+*.apk
+*.exe
+*.zip
+__pycache__/
+.DS_Store

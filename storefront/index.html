@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f766e" />
+  <title>Nexora Live Online Store</title>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --accent: #10b981;
+      --danger: #ef4444;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 96px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .promo-bar {
+      background: linear-gradient(90deg, #0f766e, #059669);
+      color: #fff;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 12px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand h1 { font-size: 20px; color: var(--primary-dark); line-height: 1.15; }
+    .brand small { color: var(--muted); font-size: 12px; display: block; }
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--primary);
+      background: #ccfbf1;
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .live-dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; }
+    .cart-top-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .container { max-width: 1120px; margin: 0 auto; padding: 18px 16px; }
+    .hero {
+      background: linear-gradient(135deg, #0f172a, #115e59);
+      color: #fff;
+      border-radius: 18px;
+      padding: 24px 20px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .hero h2 { font-size: 24px; margin-bottom: 6px; }
+    .hero p { color: #cbd5e1; font-size: 14px; max-width: 560px; }
+    .hero-meta { font-size: 13px; color: #99f6e4; margin-top: 8px; }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+      align-items: center;
+    }
+    .search-box {
+      flex: 1;
+      min-width: 220px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 15px;
+      background: var(--surface);
+      outline: none;
+    }
+    .search-box:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(15,118,110,0.12); }
+    .cats {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 16px;
+      scrollbar-width: none;
+    }
+    .cats::-webkit-scrollbar { display: none; }
+    .cat-pill {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .cat-pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .card:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(15,23,42,0.07); }
+    .cat-tag {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .card h3 { font-size: 16px; margin-top: 2px; }
+    .variant { font-size: 12px; color: var(--muted); }
+    .price-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .price { font-size: 18px; font-weight: 800; color: var(--text); }
+    .stock-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+    .stock-ok { background: #dcfce7; color: #166534; }
+    .stock-low { background: #fef3c7; color: #92400e; }
+    .stock-out { background: #fee2e2; color: #991b1b; }
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+      touch-action: manipulation;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-primary:disabled { background: #cbd5e1; color: #64748b; cursor: not-allowed; }
+    .btn-wa { background: #22c55e; color: #fff; }
+    .btn-sec { background: #e2e8f0; color: var(--text); }
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+      padding: 36px 20px;
+      color: var(--muted);
+    }
+    /* Floating Bottom Cart Bar (Mobile Friendly) */
+    .fab-cart {
+      display: none;
+      position: fixed;
+      left: 14px;
+      right: 14px;
+      bottom: max(14px, env(safe-area-inset-bottom));
+      z-index: 45;
+      max-width: 520px;
+      margin: 0 auto;
+      background: linear-gradient(135deg, #0f766e, #059669);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      padding: 14px 18px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.3);
+      font-size: 15px;
+      font-weight: 700;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+    .fab-cart.show { display: flex; }
+    /* Slide-Up Cart & Checkout Modal */
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 60;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .overlay.open { display: flex; }
+    .sheet {
+      background: var(--surface);
+      width: min(520px, 100%);
+      max-height: 92vh;
+      overflow-y: auto;
+      border-radius: 20px 20px 0 0;
+      padding: 18px 18px calc(22px + env(safe-area-inset-bottom));
+    }
+    .sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+    .close-x {
+      border: none;
+      background: #f1f5f9;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 20px;
+      cursor: pointer;
+    }
+    .cart-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .qty-ctrl { display: flex; align-items: center; gap: 8px; }
+    .qty-btn {
+      width: 32px; height: 32px; border-radius: 8px;
+      border: 1px solid var(--border); background: #f8fafc;
+      font-size: 16px; font-weight: 700; cursor: pointer;
+    }
+    .summary {
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 12px;
+      margin: 12px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 14px;
+    }
+    .sum-row { display: flex; justify-content: space-between; }
+    .sum-row.total { font-size: 17px; font-weight: 800; border-top: 1px solid var(--border); padding-top: 8px; margin-top: 4px; }
+    .form-group { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 15px;
+      font-family: inherit;
+    }
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 80;
+      display: none;
+    }
+    @media (max-width: 600px) {
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .card { padding: 12px; }
+      .card h3 { font-size: 14px; }
+      .price { font-size: 15px; }
+      .live-badge { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="promo-bar" id="promoBar">Live Stock Synced with Nexora POS &bull; Fast Home Delivery</div>
+
+  <header>
+    <div class="nav-wrap">
+      <div class="brand">
+        <h1 id="storeName">Nexora Online Store</h1>
+        <small id="storeTagline">Live Inventory &amp; Instant Ordering</small>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span class="live-badge"><span class="live-dot"></span>Live Sync</span>
+        <button type="button" class="cart-top-btn" id="openCartTopBtn">Cart (<span id="topCartCount">0</span>)</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <h2 id="heroTitle">Welcome to Our Online Store</h2>
+        <p id="heroSubtitle">Every product, price, and stock count shown here updates automatically in real time directly from our shop POS.</p>
+        <div class="hero-meta" id="heroMeta">Connecting to live store catalog...</div>
+      </div>
+    </section>
+
+    <div class="controls">
+      <input type="search" id="searchInput" class="search-box" placeholder="Search products, herbs, grocery, brand..." />
+    </div>
+
+    <div class="cats" id="categoryBar"></div>
+
+    <div class="grid" id="productGrid">
+      <div class="empty-state">Loading live products from Firebase...</div>
+    </div>
+  </main>
+
+  <button type="button" class="fab-cart" id="fabCartBtn">
+    <span id="fabCartText">0 items &bull; Rs. 0</span>
+    <span>Checkout &rarr;</span>
+  </button>
+
+  <!-- Cart & Checkout Sheet -->
+  <div class="overlay" id="cartOverlay">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h3>Your Order Cart</h3>
+        <button type="button" class="close-x" id="closeCartBtn">&times;</button>
+      </div>
+      <div id="cartList"></div>
+      <div class="summary" id="cartSummary"></div>
+
+      <form id="orderForm" class="form-group">
+        <h4 style="margin-top:4px;">Delivery Details</h4>
+        <input type="text" id="custName" required placeholder="Your Full Name *" />
+        <input type="tel" id="custPhone" required placeholder="Mobile / WhatsApp Number (e.g. 0300-1234567) *" />
+        <textarea id="custAddress" rows="2" required placeholder="Complete Delivery Address &amp; City *"></textarea>
+        <select id="payMethod">
+          <option value="cod">Cash on Delivery (COD)</option>
+          <option value="jazzcash">JazzCash</option>
+          <option value="easypaisa">EasyPaisa</option>
+          <option value="bank">Bank Transfer</option>
+        </select>
+        <button type="submit" class="btn btn-primary" id="placeOrderBtn">Place Order Now</button>
+      </form>
+
+      <div id="orderSuccessBox" style="display:none;text-align:center;padding:16px 6px;">
+        <h3 style="color:#059669;margin-bottom:8px;">Order Sent Directly to Store POS!</h3>
+        <p id="orderSuccessMsg" style="font-size:14px;color:var(--muted);margin-bottom:14px;"></p>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <button type="button" class="btn btn-wa" id="waConfirmBtn">Send Order Details on WhatsApp</button>
+          <button type="button" class="btn btn-sec" id="continueShopBtn">Continue Shopping</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // Connected directly to your Nexora POS Firebase Project (nexora-pos-all)
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBrBA5P00dRz2niw2x61fxgKclLk3k0gHE",
+      authDomain: "nexora-pos-all.firebaseapp.com",
+      projectId: "nexora-pos-all",
+      storageBucket: "nexora-pos-all.firebasestorage.app",
+      messagingSenderId: "346940155094",
+      appId: "1:346940155094:web:ef3b038c0297566aae5577"
+    };
+
+    firebase.initializeApp(FIREBASE_CONFIG);
+    const db = firebase.firestore();
+
+    // Dynamic Store Slug: use ?store=my-pansaar-store in URL, defaults to "main-shop"
+    const params = new URLSearchParams(window.location.search);
+    const STORE_SLUG = (params.get("store") || "main-shop").trim().toLowerCase().replace(/[^a-z0-9_-]+/g, "-");
+
+    let storeData = {
+      shop_name: "Nexora Online Store",
+      tagline: "Live POS Connected Storefront",
+      address: "",
+      phone: "",
+      currency_symbol: "Rs.",
+      delivery_fee: 200,
+      free_delivery_above: 2000,
+      products: []
+    };
+    let activeCategory = "All";
+    let cart = [];
+    let lastPlacedOrder = null;
+
+    const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    const fmt = (n) => `${storeData.currency_symbol || "Rs."} ${Number(n || 0).toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(window._t);
+      window._t = setTimeout(() => { el.style.display = "none"; }, 2600);
+    }
+
+    function renderStoreHeader() {
+      document.title = `${storeData.shop_name} — Live Online Store`;
+      document.getElementById("storeName").textContent = storeData.shop_name;
+      document.getElementById("storeTagline").textContent = storeData.tagline || "Live POS Connected Store";
+      document.getElementById("heroTitle").textContent = storeData.shop_name;
+      const meta = [storeData.address, storeData.phone].filter(Boolean).join(" • ");
+      document.getElementById("heroMeta").textContent = meta || `Store ID: ${STORE_SLUG}`;
+      const freeAbove = Number(storeData.free_delivery_above || 0);
+      const delFee = Number(storeData.delivery_fee || 0);
+      document.getElementById("promoBar").textContent = freeAbove > 0
+        ? `Free Delivery on orders above ${fmt(freeAbove)} • Standard Delivery: ${fmt(delFee)}`
+        : (delFee > 0 ? `Home Delivery: ${fmt(delFee)}` : "Free Home Delivery on All Orders!");
+    }
+
+    function renderCategories() {
+      const cats = ["All", ...Array.from(new Set((storeData.products || []).map((p) => p.category || "General")))];
+      document.getElementById("categoryBar").innerHTML = cats.map((c) =>
+        `<button type="button" class="cat-pill ${c === activeCategory ? "active" : ""}" data-cat="${esc(c)}">${esc(c)}</button>`
+      ).join("");
+    }
+
+    function renderProducts() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const list = (storeData.products || []).filter((p) => {
+        if (activeCategory !== "All" && (p.category || "General") !== activeCategory) return false;
+        if (q && !`${p.name} ${p.category} ${p.variant} ${p.sku}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      const grid = document.getElementById("productGrid");
+      if (!list.length) {
+        grid.innerHTML = `<div class="empty-state"><strong>No products found yet.</strong><br/>Sign in to Nexora POS App and tap <em>Publish to Website Now</em> (Store Slug: <code>${esc(STORE_SLUG)}</code>).</div>`;
+        return;
+      }
+      grid.innerHTML = list.map((p) => {
+        const stk = Number(p.stock || 0);
+        const badgeCls = stk <= 0 ? "stock-out" : (stk <= 5 ? "stock-low" : "stock-ok");
+        const badgeTxt = stk <= 0 ? "Out of Stock" : (stk <= 5 ? `Only ${stk} left` : `In Stock (${stk})`);
+        return `<div class="card">
+          <div>
+            <div class="cat-tag">${esc(p.category || "General")}</div>
+            <h3>${esc(p.name)}</h3>
+            <div class="variant">${esc(p.variant || p.sku || "")}</div>
+          </div>
+          <div>
+            <div class="price-row">
+              <span class="price">${fmt(p.sale_price)}</span>
+              <span class="stock-badge ${badgeCls}">${badgeTxt}</span>
+            </div>
+            <button type="button" class="btn btn-primary" style="margin-top:10px;" data-add-id="${esc(p.id)}" ${stk <= 0 ? "disabled" : ""}>
+              ${stk <= 0 ? "Out of Stock" : "+ Add to Cart"}
+            </button>
+          </div>
+        </div>`;
+      }).join("");
+    }
+
+    function getCartSummary() {
+      const subtotal = cart.reduce((a, i) => a + i.unit_price * i.qty, 0);
+      const freeAbove = Number(storeData.free_delivery_above || 0);
+      const delivery = subtotal === 0 ? 0 : (freeAbove > 0 && subtotal >= freeAbove ? 0 : Number(storeData.delivery_fee || 0));
+      return { subtotal, delivery, total: subtotal + delivery, count: cart.reduce((a, i) => a + i.qty, 0) };
+    }
+
+    function renderCartUI() {
+      const s = getCartSummary();
+      document.getElementById("topCartCount").textContent = s.count;
+      const fab = document.getElementById("fabCartBtn");
+      fab.classList.toggle("show", s.count > 0);
+      document.getElementById("fabCartText").textContent = `${s.count} item${s.count === 1 ? "" : "s"} • ${fmt(s.total)}`;
+
+      const listEl = document.getElementById("cartList");
+      if (!cart.length) {
+        listEl.innerHTML = `<p style="text-align:center;color:var(--muted);padding:18px 0;">Your cart is empty.</p>`;
+      } else {
+        listEl.innerHTML = cart.map((i, idx) => `<div class="cart-item">
+          <div>
+            <strong>${esc(i.name)}</strong><br/>
+            <small style="color:var(--muted)">${fmt(i.unit_price)} &times; ${i.qty} = ${fmt(i.unit_price * i.qty)}</small>
+          </div>
+          <div class="qty-ctrl">
+            <button type="button" class="qty-btn" data-dec="${idx}">-</button>
+            <strong>${i.qty}</strong>
+            <button type="button" class="qty-btn" data-inc="${idx}">+</button>
+          </div>
+        </div>`).join("");
+      }
+      document.getElementById("cartSummary").innerHTML = `
+        <div class="sum-row"><span>Subtotal</span><strong>${fmt(s.subtotal)}</strong></div>
+        <div class="sum-row"><span>Delivery Fee</span><strong>${s.delivery === 0 ? "FREE" : fmt(s.delivery)}</strong></div>
+        <div class="sum-row total"><span>Grand Total</span><span>${fmt(s.total)}</span></div>
+      `;
+    }
+
+    function addToCart(prodId) {
+      const prod = (storeData.products || []).find((p) => String(p.id) === String(prodId));
+      if (!prod || Number(prod.stock || 0) <= 0) return toast("Out of stock!");
+      const existing = cart.find((c) => String(c.product_id) === String(prod.id));
+      if (existing) {
+        if (existing.qty >= Number(prod.stock)) return toast(`Only ${prod.stock} available in stock!`);
+        existing.qty += 1;
+      } else {
+        cart.push({ product_id: prod.id, name: prod.name, unit_price: Number(prod.sale_price), qty: 1, max_stock: Number(prod.stock) });
+      }
+      renderCartUI();
+      toast(`Added ${prod.name}`);
+    }
+
+    // Real-time Firestore listener — updates website immediately when POS changes price or stock!
+    db.collection("public_stores").doc(STORE_SLUG).onSnapshot((doc) => {
+      if (doc.exists) {
+        storeData = { ...storeData, ...doc.data() };
+        renderStoreHeader();
+        renderCategories();
+        renderProducts();
+        renderCartUI();
+      } else {
+        renderStoreHeader();
+        renderProducts();
+      }
+    }, (err) => {
+      document.getElementById("heroMeta").textContent = "Waiting for Firestore rules / catalog publish...";
+      console.error(err);
+    });
+
+    // Event Listeners
+    document.getElementById("searchInput").addEventListener("input", renderProducts);
+    document.getElementById("categoryBar").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-cat]");
+      if (!b) return;
+      activeCategory = b.dataset.cat;
+      renderCategories();
+      renderProducts();
+    });
+    document.getElementById("productGrid").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-add-id]");
+      if (b) addToCart(b.dataset.addId);
+    });
+    function openCart() {
+      document.getElementById("orderSuccessBox").style.display = "none";
+      document.getElementById("orderForm").style.display = "flex";
+      renderCartUI();
+      document.getElementById("cartOverlay").classList.add("open");
+    }
+    document.getElementById("openCartTopBtn").addEventListener("click", openCart);
+    document.getElementById("fabCartBtn").addEventListener("click", openCart);
+    document.getElementById("closeCartBtn").addEventListener("click", () => document.getElementById("cartOverlay").classList.remove("open"));
+    document.getElementById("continueShopBtn").addEventListener("click", () => document.getElementById("cartOverlay").classList.remove("open"));
+    document.getElementById("cartList").addEventListener("click", (e) => {
+      const inc = e.target.closest("[data-inc]");
+      const dec = e.target.closest("[data-dec]");
+      if (inc) {
+        const it = cart[Number(inc.dataset.inc)];
+        const prod = (storeData.products || []).find((p) => String(p.id) === String(it.product_id));
+        const maxS = prod ? Number(prod.stock || 0) : it.max_stock;
+        if (it.qty < maxS) it.qty += 1;
+        else toast(`Only ${maxS} in stock`);
+        renderCartUI();
+      } else if (dec) {
+        const idx = Number(dec.dataset.dec);
+        cart[idx].qty -= 1;
+        if (cart[idx].qty <= 0) cart.splice(idx, 1);
+        renderCartUI();
+      }
+    });
+
+    document.getElementById("orderForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!cart.length) return toast("Please add at least 1 item to cart.");
+      const btn = document.getElementById("placeOrderBtn");
+      btn.disabled = true;
+      btn.textContent = "Sending Order...";
+      try {
+        const s = getCartSummary();
+        const orderNo = `ORD-${Date.now().toString().slice(-6)}`;
+        const orderDoc = {
+          order_no: orderNo,
+          store_slug: STORE_SLUG,
+          created_at: new Date().toISOString(),
+          customer_name: document.getElementById("custName").value.trim(),
+          customer_phone: document.getElementById("custPhone").value.trim(),
+          customer_address: document.getElementById("custAddress").value.trim(),
+          payment_method: document.getElementById("payMethod").value,
+          items: cart.map((c) => ({ product_id: c.product_id, name: c.name, unit_price: c.unit_price, qty: c.qty })),
+          subtotal: s.subtotal,
+          delivery_fee: s.delivery,
+          grand_total: s.total,
+          status: "pending"
+        };
+        await db.collection("public_stores").doc(STORE_SLUG).collection("orders").doc(orderNo).set(orderDoc);
+        lastPlacedOrder = orderDoc;
+        cart = [];
+        renderCartUI();
+        document.getElementById("orderForm").style.display = "none";
+        document.getElementById("orderSuccessBox").style.display = "block";
+        document.getElementById("orderSuccessMsg").textContent = `Order ${orderNo} (${fmt(orderDoc.grand_total)}) has been sent live to ${storeData.shop_name}. We will confirm shortly!`;
+      } catch (err) {
+        toast("Order failed: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Place Order Now";
+      }
+    });
+
+    document.getElementById("waConfirmBtn").addEventListener("click", () => {
+      if (!lastPlacedOrder) return;
+      let digits = String(storeData.phone || "").replace(/\D/g, "");
+      if (digits.startsWith("03") && digits.length === 11) digits = "92" + digits.slice(1);
+      const itemLines = lastPlacedOrder.items.map((i) => `- ${i.name} x ${i.qty}`).join("\n");
+      const text = encodeURIComponent(`Assalam-o-Alaikum! New Online Order ${lastPlacedOrder.order_no}\nName: ${lastPlacedOrder.customer_name}\nPhone: ${lastPlacedOrder.customer_phone}\nAddress: ${lastPlacedOrder.customer_address}\nItems:\n${itemLines}\nTotal: ${fmt(lastPlacedOrder.grand_total)}`);
+      window.open(digits ? `https://wa.me/${digits}?text=${text}` : `https://wa.me/?text=${text}`, "_blank", "noopener");
+    });
+  </script>
+</body>
+</html>

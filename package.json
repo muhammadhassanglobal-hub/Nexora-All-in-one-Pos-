@@ -1,0 +1,13 @@
+{
+  "name": "nexora-pos",
+  "version": "5.0.0",
+  "description": "Nexora POS v5.0 — Multi-Shop, Multi-Branch & Live Multi-Device Sync (Windows EXE & Android APK)",
+  "private": true,
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/core": "^6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "appId": "com.nexorapos.app",
+  "appName": "Nexora POS",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https",
+    "cleartext": false
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}
