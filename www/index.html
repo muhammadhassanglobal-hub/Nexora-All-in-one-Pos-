@@ -636,6 +636,9 @@
       .pos-cart { position: static; }
     }
 
+    .quick-cust-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; }
+    .quick-cust-grid input { min-width: 0; width: 100%; }
+
     @media (max-width: 780px) {
       .mobile-bar { display: flex; }
       .app-shell { grid-template-columns: 1fr; }
@@ -1044,28 +1047,61 @@
         gap: 8px;
       }
       #posBranchSelect { display: none; }
-      /* Mobile Slide-Up Cart Sheet */
+      /* Mobile Slide-Up Cart Sheet — Zero Overlap Fix */
+      .payment-grid {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+        gap: 8px !important;
+      }
+      .payment-grid > * {
+        min-width: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+      }
+      .quick-pay-row {
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 6px !important;
+      }
+      .quick-pay-row .btn {
+        font-size: 12px !important;
+        padding: 6px 4px !important;
+        min-width: 0 !important;
+      }
       .pos-cart {
+        display: none !important;
         position: fixed !important;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        max-height: 88vh;
-        overflow-y: auto;
+        top: auto !important;
+        left: 0 !important;
+        right: 0 !important;
+        bottom: 0 !important;
+        width: 100% !important;
+        max-height: 90dvh !important;
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
         -webkit-overflow-scrolling: touch;
-        z-index: 160;
+        z-index: 200 !important;
         border-radius: 18px 18px 0 0 !important;
-        padding-bottom: calc(18px + env(safe-area-inset-bottom)) !important;
-        transform: translateY(105%);
-        transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
-        box-shadow: 0 -12px 36px rgba(0,0,0,0.6);
+        padding: 14px 14px calc(24px + env(safe-area-inset-bottom)) !important;
+        box-shadow: 0 -12px 36px rgba(0,0,0,0.7);
       }
       .pos-cart.mobile-open {
-        transform: translateY(0);
+        display: flex !important;
+        flex-direction: column !important;
+      }
+      .cart-sheet-backdrop {
+        z-index: 195 !important;
       }
       .mobile-cart-close-btn { display: inline-flex; }
-      body.on-pos-tab .mobile-cart-fab.has-items {
+      body.on-pos-tab:not(.cart-open) .mobile-cart-fab.has-items {
         display: flex;
+      }
+      body.cart-open .mobile-cart-fab {
+        display: none !important;
+      }
+      .quick-cust-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 6px;
       }
       /* Bottom-sheet modals on mobile */
       .modal {
@@ -1112,7 +1148,7 @@
         <img id="brandLogoImg" src="data:image/jpeg;base64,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" class="brand-img" alt="Nexora POS Logo" />
         <div>
           <h1 id="sidebarShopName">Nexora POS</h1>
-          <span class="badge">v5.2 POS + Web</span>
+          <span class="badge">v5.3 POS + Web</span>
         </div>
       </div>
 
@@ -1180,8 +1216,12 @@
             </div>
 
             <div style="display:flex;align-items:center;gap:6px;">
-              <select id="posCustomer" class="select" style="flex:1;" aria-label="Select Customer"></select>
+              <select id="posCustomer" class="select" style="flex:1;min-width:0;" aria-label="Select Customer"></select>
               <button type="button" class="btn btn-secondary btn-sm" id="posQuickAddCustBtn" title="Quick Add Customer">+ New</button>
+            </div>
+            <div class="quick-cust-grid">
+              <input type="text" id="posCustNameInput" class="input" placeholder="Customer Name (optional)" autocomplete="off" />
+              <input type="tel" id="posCustPhoneInput" class="input" placeholder="WhatsApp # (0300-...)" autocomplete="off" />
             </div>
 
             <!-- Auto-Added Previous Balance Banner -->
@@ -2794,6 +2834,7 @@ create policy "nexora_rw" on nexora_sync_store for all using (true) with check (
       const bd = document.getElementById("cartSheetBackdrop");
       if (cartEl) cartEl.classList.toggle("mobile-open", open);
       if (bd) bd.classList.toggle("open", open);
+      document.body.classList.toggle("cart-open", open);
     }
 
     function switchTab(tab) {
@@ -2960,6 +3001,8 @@ create policy "nexora_rw" on nexora_sync_store for all using (true) with check (
       state.cart = [];
       document.getElementById("posDiscount").value = 0;
       document.getElementById("posPaid").value = "";
+      if (document.getElementById("posCustNameInput")) document.getElementById("posCustNameInput").value = "";
+      if (document.getElementById("posCustPhoneInput")) document.getElementById("posCustPhoneInput").value = "";
       renderCart();
     }
 
@@ -2973,8 +3016,47 @@ create policy "nexora_rw" on nexora_sync_store for all using (true) with check (
       const change = Math.max(0, Math.round((cashReceived - netPayable) * 100) / 100);
       const remainingDue = Math.max(0, Math.round((netPayable - paidApplied) * 100) / 100);
 
-      if (remainingDue > 0 && cust.id === 1) {
-        return showToast("Select or add a named customer (+ New) to record a Remaining Balance.", true);
+      // Support typing Customer Name & WhatsApp Number directly during billing!
+      let activeCust = cust;
+      const typedName = (document.getElementById("posCustNameInput")?.value || "").trim();
+      const typedPhone = (document.getElementById("posCustPhoneInput")?.value || "").trim();
+      if (typedName || typedPhone) {
+        if (activeCust.id === 1) {
+          const matched = state.customers.find((c) =>
+            c.id !== 1 && (
+              (typedPhone && c.phone && c.phone.replace(/\D/g, "") === typedPhone.replace(/\D/g, "")) ||
+              (typedName && c.name.toLowerCase() === typedName.toLowerCase())
+            )
+          );
+          if (matched) {
+            activeCust = matched;
+            if (typedPhone && !activeCust.phone) activeCust.phone = typedPhone;
+          } else {
+            const newId = Math.max(0, ...state.customers.map((c) => Number(c.id) || 0)) + 1;
+            activeCust = {
+              id: newId,
+              name: typedName || `Customer ${typedPhone}`,
+              phone: typedPhone,
+              address: "",
+              credit_limit: 50000,
+              balance: 0,
+              total_billed: 0,
+              total_paid: 0,
+              last_transaction_date: new Date().toISOString(),
+              updated_at: new Date().toISOString(),
+              ledger: [],
+            };
+            state.customers.push(activeCust);
+          }
+        } else {
+          if (typedPhone && activeCust.phone !== typedPhone) {
+            activeCust.phone = typedPhone;
+            activeCust.updated_at = new Date().toISOString();
+          }
+        }
+      }
+      if (remainingDue > 0 && activeCust.id === 1) {
+        return showToast("Type Customer Name / WhatsApp or select a customer to record Remaining Balance.", true);
       }
 
       let totalCost = 0;
@@ -2991,14 +3073,14 @@ create policy "nexora_rw" on nexora_sync_store for all using (true) with check (
       const nowIso = new Date().toISOString();
 
       // Update customer ledger & due balance
-      const newCustBalance = includePrev ? remainingDue : Math.round((cust.balance + remainingDue) * 100) / 100;
-      cust.balance = newCustBalance;
-      cust.total_billed = Math.round(((cust.total_billed || 0) + currentBill) * 100) / 100;
-      cust.total_paid = Math.round(((cust.total_paid || 0) + paidApplied) * 100) / 100;
-      cust.last_transaction_date = nowIso;
-      cust.updated_at = nowIso;
-      if (!cust.ledger) cust.ledger = [];
-      cust.ledger.unshift({
+      const newCustBalance = includePrev ? remainingDue : Math.round((activeCust.balance + remainingDue) * 100) / 100;
+      activeCust.balance = newCustBalance;
+      activeCust.total_billed = Math.round(((activeCust.total_billed || 0) + currentBill) * 100) / 100;
+      activeCust.total_paid = Math.round(((activeCust.total_paid || 0) + paidApplied) * 100) / 100;
+      activeCust.last_transaction_date = nowIso;
+      activeCust.updated_at = nowIso;
+      if (!activeCust.ledger) activeCust.ledger = [];
+      activeCust.ledger.unshift({
         date: nowIso,
         type: "BILL",
         ref: invNo,
@@ -3013,9 +3095,9 @@ create policy "nexora_rw" on nexora_sync_store for all using (true) with check (
         invoice_no: invNo,
         created_at: nowIso,
         branch_id: state.activeBranchId,
-        customer_id: cust.id,
-        customer_name: cust.name,
-        customer_phone: cust.phone || "",
+        customer_id: activeCust.id,
+        customer_name: activeCust.name,
+        customer_phone: activeCust.phone || typedPhone || "",
         subtotal,
         tax_total: tax,
         discount,
@@ -4171,6 +4253,11 @@ create policy "nexora_rw" on nexora_sync_store for all using (true) with check (
 
     document.getElementById("posCustomer").addEventListener("change", () => {
       document.getElementById("includePrevBalCheck").checked = true;
+      const c = getSelectedCustomer();
+      const nEl = document.getElementById("posCustNameInput");
+      const pEl = document.getElementById("posCustPhoneInput");
+      if (nEl) nEl.value = c.id === 1 ? "" : (c.name || "");
+      if (pEl) pEl.value = c.id === 1 ? "" : (c.phone || "");
       renderCart();
     });
     document.getElementById("includePrevBalCheck").addEventListener("change", renderCart);
